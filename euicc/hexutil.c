@@ -129,7 +129,7 @@ int euicc_hexutil_gsmbcd2bin(uint8_t *output, uint32_t output_len, const char *s
         {
             output[idx] = (high_nibble - '0') << 4 | (low_nibble - '0');
         }
-        else if (high_nibble == 'F')
+        else if (high_nibble == 'F' || high_nibble == 'f')
         {
             output[idx] = 0xF0 | (low_nibble - '0');
         }

@@ -12,6 +12,7 @@
 #include <euicc/derutil.h>
 #include <euicc/interface.h>
 #include <euicc/euicc.h>
+#include <functions.h>
 
 
 #include "cjson/cJSON.h"

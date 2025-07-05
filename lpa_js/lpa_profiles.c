@@ -171,15 +171,19 @@ char* authenticate_profile(char* smdp, char* matchingId, char* imei) {
     char* subjectCode;
     cJSON *result = cJSON_CreateObject();
     struct euicc_ctx ctx = {0};
+
+    callback("download:step1:es10b_get_euicc_challenge_and_info", 1, 5, 0.20);
+
     val = es10b_get_euicc_challenge_and_info(&ctx);
+
+
     if (val) {
         step = "es10b_get_euicc_challenge";
         message = "es10b_get_euicc_challenge failed";
         goto error;
     }
     ctx.http._internal.server_address = smdp;
-
-    printf("es10b_get_euicc_challenge_and_info ok!\n");
+    callback("download:step2:es9p_initiate_authentication", 2, 5, 0.40);
     val = es9p_initiate_authentication(&ctx);
     if (val) {
         step = "es9p_initiate_authentication";
@@ -187,7 +191,7 @@ char* authenticate_profile(char* smdp, char* matchingId, char* imei) {
         goto error;
     }
 
-    printf("es9p_initiate_authentication ok!\n");
+    callback("download:step3:es10b_authenticate_server", 3, 5, 0.60);
     val = es10b_authenticate_server(&ctx, matchingId, imei);
     if (val) {
         step = "es10b_authenticate_server";
@@ -196,9 +200,11 @@ char* authenticate_profile(char* smdp, char* matchingId, char* imei) {
     }
     cJSON_AddStringToObject(result, "authenticate_server_response", ctx.http._internal.b64_authenticate_server_response);
 
-    printf("es10b_authenticate_server ok!\n");
 
+    callback("download:step4:es9p_authenticate_client", 4, 5, 0.80);
     val = es9p_authenticate_client(&ctx);
+
+    callback("download:step4:es9p_authenticate_client", 5, 5, 1.00);
 
     if (val) {
         step = "es9p_authenticate_client";
@@ -207,6 +213,8 @@ char* authenticate_profile(char* smdp, char* matchingId, char* imei) {
         subjectCode = ctx.http.status.subjectCode;
         goto error;
     }
+
+    // callback("download:step5:decode_metadata", 4, 10);
 
     uint32_t smdpSigned2_len = strlen(ctx.http._internal.prepare_download_param->b64_smdpSigned2);
     unsigned char* smdpSigned2 = malloc(smdpSigned2_len + 1);
@@ -294,6 +302,7 @@ char* download_profile(const char *_internal, char* confirmation_code) {
 
     struct es10b_load_bound_profile_package_result download_result = {0};
     int val;
+    callback("download:step5:es10b_prepare_download", 5, 10, 0.0);
 
     val = es10b_prepare_download(&ctx, confirmation_code);
 
@@ -302,6 +311,8 @@ char* download_profile(const char *_internal, char* confirmation_code) {
         message = "es10b_prepare_download failed";
         goto error;
     }
+
+    callback("download:step6:es9p_get_bound_profile_package", 6, 10, 0.05);
 
     if (es9p_get_bound_profile_package(&ctx))
     {
@@ -316,6 +327,7 @@ char* download_profile(const char *_internal, char* confirmation_code) {
     cJSON_AddNumberToObject(result, "download_bpp_size", strlen(ctx.http._internal.b64_bound_profile_package));
 
     printf("es9p_get_bound_profile_package!\n");
+    callback("download:step7:es10b_load_bound_profile_package", 7, 10, 0.2);
     if (es10b_load_bound_profile_package(&ctx, &download_result))
     {
         cJSON_AddNumberToObject(result, "bppCommandId", download_result.bppCommandId);
@@ -338,6 +350,7 @@ char* download_profile(const char *_internal, char* confirmation_code) {
         goto error;
     }
 
+    callback("download:step9:finalize", 9, 10, 0.99);
     es10c_ex_get_euiccinfo2(&euicc_ctx, &euiccinfo2);
     int afterMemory = euiccinfo2.extCardResource.freeNonVolatileMemory;
 

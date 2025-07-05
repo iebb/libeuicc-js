@@ -6,6 +6,8 @@
 #include "base64.h"
 #include "sha256.h"
 
+#include "functions.h"
+
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -330,6 +332,7 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
     reqbuf = n_BoundProfilePackage.self.ptr;
     reqbuf_len = tmpnode.self.ptr - n_BoundProfilePackage.self.ptr + tmpnode.self.length;
 
+    callback("download:step7:es10b_load_bound_profile_package_tx_1", 10, 10, 0.07); //reqbuf_len, 1);
     if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
     {
         goto err;
@@ -343,6 +346,7 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
     reqbuf = tmpnode.self.ptr;
     reqbuf_len = tmpnode.self.length;
 
+    callback("download:step7:es10b_load_bound_profile_package_tx_1", 15, 10, 0.10); // reqbuf_len, 2);
     if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
     {
         goto err;
@@ -356,6 +360,7 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
     reqbuf = tmpnode.self.ptr;
     reqbuf_len = tmpnode.value - tmpnode.self.ptr;
 
+    callback("download:step7:es10b_load_bound_profile_package_tx_1", 17, 10, 0.13); // reqbuf_len, 3);
     if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
     {
         goto err;
@@ -369,6 +374,7 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
         reqbuf = tmpchildnode.self.ptr;
         reqbuf_len = tmpchildnode.self.length;
 
+        callback("download:step7:es10b_load_bound_profile_package_tx_1", 20, 10, 0.16); // reqbuf_len, 4);
         if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
         {
             goto err;
@@ -380,6 +386,7 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
         reqbuf = tmpnode.self.ptr;
         reqbuf_len = tmpnode.self.length;
 
+        callback("download:step7:es10b_load_bound_profile_package_tx_1", 23, 10, 0.18); // reqbuf_len, 5);
         if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
         {
             goto err;
@@ -394,6 +401,7 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
     reqbuf = tmpnode.self.ptr;
     reqbuf_len = tmpnode.value - tmpnode.self.ptr;
 
+    callback("download:step7:es10b_load_bound_profile_package_tx_1", 25, 10, 0.2); // reqbuf_len, 6);
     if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
     {
         goto err;
@@ -402,11 +410,14 @@ int es10b_load_bound_profile_package_r(struct euicc_ctx *ctx, struct es10b_load_
     tmpchildnode.self.ptr = tmpnode.value;
     tmpchildnode.self.length = 0;
 
+    int tlen = 0;
+
     while (euicc_derutil_unpack_next(&tmpchildnode, &tmpchildnode, tmpnode.value, tmpnode.length) == 0)
     {
         reqbuf = tmpchildnode.self.ptr;
         reqbuf_len = tmpchildnode.self.length;
-
+        tlen += reqbuf_len;
+        callback("download:step8:load_bpp", tlen, ctx->bpp_len, 0.8 * tlen / ctx->bpp_len + 0.2);
         if (es10b_load_bound_profile_package_tx(ctx, result, reqbuf, reqbuf_len) < 0)
         {
             goto err;

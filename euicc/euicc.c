@@ -1,6 +1,8 @@
 #include "euicc.private.h"
 #include "hexutil.h"
 
+#include "functions.h"
+
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +13,17 @@
 
 #define APDU_EUICC_HEADER 0x80, 0xE2
 #define APDU_CONTINUE_READ_HEADER 0x80, 0xC0, 0x00, 0x00
+
+int apdu_mtu = 177;
+int transmit_counter = 0;
+
+
+int set_apdu_mtu(int mtu)
+{
+    apdu_mtu = mtu;
+    return mtu;
+}
+
 
 static int es10x_transmit(struct euicc_ctx *ctx, struct apdu_response *response, struct apdu_request *req, unsigned req_len)
 {
@@ -27,6 +40,8 @@ static int es10x_transmit_iter(struct euicc_ctx *ctx, struct apdu_request *req, 
     {
         return -1;
     }
+
+    transmit_counter += req_len;
 
     do
     {
@@ -99,9 +114,9 @@ int es10x_command_iter(struct euicc_ctx *ctx, const uint8_t *der_req, unsigned r
     while (req_len)
     {
         uint8_t rlen;
-        if (req_len > 120)
+        if (req_len > apdu_mtu)
         {
-            rlen = 120;
+            rlen = apdu_mtu;
             ret = es10x_command_buildrequest_continue(ctx, reqseq, &req, req_ptr, rlen);
         }
         else
