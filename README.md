@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Retired:** This project is no longer maintained. Development has moved to a native JavaScript LPA implementation. This repository is retained for historical reference; its bundled libeuicc was not synchronized with the latest lpac before retirement.
+
 # lpac_js
 
 based on libeuicc, use emscripten to generate js code.
